@@ -13,7 +13,8 @@ spec:
             matchExpressions:
               - key: app.kubernetes.io/name
                 operator: In
-                values: [scholarship-applications, scholarship-applications-prod]
+                # The exporter and Grafana connect as the read-only app_ro role.
+                values: [scholarship-applications, scholarship-applications-prod, postgres-exporter, grafana]
       ports:
         - protocol: TCP
           port: 5432
