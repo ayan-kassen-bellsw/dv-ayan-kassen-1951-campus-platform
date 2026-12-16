@@ -1,0 +1,22 @@
+Release v0.2.0: tag -> ECR release tag -> Release to prod (required reviewer in the prod environment) -> prod Deployment.
+
+$ gh run view 49877009484
+title: Review refs/tags/v0.2.0
+event: workflow_run  conclusion: success
+started: 2026-12-16T18:51:33Z  finished: 2026-12-16T18:55:19Z
+job: validate -> success
+job: Approve v0.2.0 at 29b5c05b31ad08820173ed6a13807c2cf2239ba6 -> success
+job: publish -> success
+
+$ gh api .../actions/runs/49877009484/approvals
+reviewer: ayan-kassen-bellsw  state: approved  environment: prod
+
+2026-12-16T18:56:23Z
+$ curl -H "Host: prod.scholarships.test" http://54.175.218.142/info
+{"app":"Scholarship applications","owner":"Ayan Kassen","version":"v0.2.0","git_sha":"29b5c05b31ad08820173ed6a13807c2cf2239ba6","hostname":"dv-ayan-kassen-1951-prod-65757dcbfc-2vnmk","db_engine":"postgresql","storage_backend":"database","analytics":false}
+prod readyz 200
+$ curl http://54.175.218.142/info   # main
+{"app":"Scholarship applications","owner":"Ayan Kassen","version":"main-46","git_sha":"29b5c05b31ad08820173ed6a13807c2cf2239ba6","hostname":"dv-ayan-kassen-1951-app-5bb64f95f-k6qbc","db_engine":"postgresql","storage_backend":"database","analytics":false}
+
+$ kubectl get deploy dv-ayan-kassen-1951-prod
+dv-ayan-kassen-1951-prod   2/2     2            2
