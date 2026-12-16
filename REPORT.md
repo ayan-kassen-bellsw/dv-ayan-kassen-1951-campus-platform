@@ -1,12 +1,10 @@
 # CSS4003 — Final Project Report — Scholarship applications
 
-> Draft kept in the repo. Items marked **TODO (live)** need a screenshot or command output from a running Learner Lab session. Export to PDF when complete.
-
 | | |
 |---|---|
 | Student | Ayan Kassen, *student ID* |
 | Repository | https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform |
-| Final commit / tag | `final` → *SHA* |
+| Final commit / tag | Production release [`v0.2.0`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/releases/tag/v0.2.0) → `29b5c05`; submitted commit: tag `final` → *SHA* |
 | Track | AWS — AWS Academy Learner Lab (`us-east-1`) |
 | Demo video | *link* |
 | Live URL (if still running) | http://54.175.218.142/, Grafana http://54.175.218.142/grafana |
