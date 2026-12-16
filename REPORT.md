@@ -88,7 +88,7 @@ See the diagram in the [README](https://github.com/ayan-kassen-bellsw/dv-ayan-ka
 | Password policy | [compose-smoke.sh](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/.github/scripts/compose-smoke.sh) + k3d test call `/api/admin/check-password` | `image` | yes |
 | Alert thresholds | `promtool test rules` | `test` | yes |
 
-Blocked PR: PR #9's [failed run](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/actions/runs?query=branch%3Afeat%2Fpostgres-backups) and its fix.
+Blocked PR: PR #9's [failed run](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/actions/runs/45122603455) and its fix.
 Accepted exceptions: [`trivy-exceptions.rego`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/.github/scripts/trivy-exceptions.rego). It covers bootstrap SQL placeholders, Grafana's `$__file{}` password reference, Fluent Bit hostNetwork (only path to the node role) and node-exporter's read-only host mounts.
 
 ## 10. Monitoring
