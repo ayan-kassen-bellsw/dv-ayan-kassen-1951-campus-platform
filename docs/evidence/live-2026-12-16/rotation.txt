@@ -1,0 +1,38 @@
+2026-12-16T17:14:50Z
+$ rotate all SSM SecureStrings under /dv-ayan-kassen-1951/platform/ (values never printed)
+/dv-ayan-kassen-1951/platform/postgres-password: version 1 -> 2
+/dv-ayan-kassen-1951/platform/admin-password: version 1 -> 2
+/dv-ayan-kassen-1951/platform/rw-password: version 1 -> 2
+/dv-ayan-kassen-1951/platform/ro-password: version 1 -> 2
+/dv-ayan-kassen-1951/platform/secret-key: version 1 -> 2
+/dv-ayan-kassen-1951/platform/grafana-admin-password: version 1 -> 2
+$ python ops/sync-platform-secrets.py -- ssh server sudo k3s kubectl
+Synchronized the database, application and Grafana Secrets in dv-ayan-kassen-1951.
+$ wait until the new Secret revision is projected into dv-ayan-kassen-1951-postgres-0
+projected after ~45 s (hash comparison only)
+$ kubectl exec dv-ayan-kassen-1951-postgres-0 -- /opt/scholarship-db/reconcile.sh
+ pg_advisory_lock 
+------------------
+ 
+(1 row)
+
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+psql:/opt/scholarship-db/schema.sql:36: NOTICE:  relation "items" already exists, skipping
+psql:/opt/scholarship-db/schema.sql:43: NOTICE:  relation "attachment_blobs" already exists, skipping
+roles re-keyed: postgres, admin, app_rw, app_ro
+$ kubectl rollout restart deployment app, grafana, postgres-exporter
+deployment.apps/dv-ayan-kassen-1951-app restarted
+deployment.apps/dv-ayan-kassen-1951-grafana restarted
+deployment.apps/dv-ayan-kassen-1951-postgres-exporter restarted
+deployment "dv-ayan-kassen-1951-app" successfully rolled out
+deployment "dv-ayan-kassen-1951-grafana" successfully rolled out
+deployment "dv-ayan-kassen-1951-postgres-exporter" successfully rolled out
+$ checks after rotation
+app /readyz (app_rw with the new password): 200
+grafana login with the new admin password: 200
+grafana app_ro datasource health: {"message":"Database Connection OK","status":"OK"}
+prometheus pg_up (exporter as app_ro): 1

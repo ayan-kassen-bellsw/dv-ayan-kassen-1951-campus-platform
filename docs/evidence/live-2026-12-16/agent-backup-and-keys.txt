@@ -1,0 +1,51 @@
+2026-12-16T17:13:53Z
+ip-10-56-2-10.ec2.internal
+timer enabled=enabled active=active
+NEXT                        LEFT     LAST                        PASSED    UNIT                                      ACTIVATES
+Thu 2026-12-17 04:56:00 UTC 11h left Wed 2026-12-16 16:36:55 UTC 36min ago dv-ayan-kassen-1951-postgres-backup.timer dv-ayan-kassen-1951-postgres-backup.service
+
+1 timers listed.
+--- last backup runs (object keys acknowledged by S3)
+2026-12-16T16:37:24+0000 ip-10-56-2-10.ec2.internal systemd[1]: Failed to start dv-ayan-kassen-1951-postgres-backup.service - Upload a PostgreSQL scholarship applications backup to S3.
+2026-12-16T16:52:24+0000 ip-10-56-2-10.ec2.internal backup.sh[8742]: time="2026-12-16T16:52:24Z" level=warning msg="Failed to resolve user home directory: determining current user: $HOME is not defined"
+2026-12-16T16:52:24+0000 ip-10-56-2-10.ec2.internal backup.sh[8804]: time="2026-12-16T16:52:24Z" level=warning msg="Failed to resolve user home directory: determining current user: $HOME is not defined"
+2026-12-16T16:52:25+0000 ip-10-56-2-10.ec2.internal backup.sh[8836]: time="2026-12-16T16:52:25Z" level=warning msg="Failed to resolve user home directory: determining current user: $HOME is not defined"
+2026-12-16T16:52:26+0000 ip-10-56-2-10.ec2.internal backup.sh[8732]: postgresql/campus-20261216T165225Z-0bd18b53-2b91-4ef7-9d4e-72c0e35e3789.dump
+2026-12-16T16:52:26+0000 ip-10-56-2-10.ec2.internal systemd[1]: Finished dv-ayan-kassen-1951-postgres-backup.service - Upload a PostgreSQL scholarship applications backup to S3.
+--- credential files on the node
+ls: cannot access '/home/ec2-user/.aws': No such file or directory
+/root/.aws:
+total 0
+drwx------. 3 root root  17 Nov 22 22:28 .
+dr-xr-x---. 4 root root 115 Nov 22 22:28 ..
+drwx------. 3 root root  19 Nov 22 22:28 cli
+0
+no AWS keys in /etc/environment
+--- identity comes from the instance role through IMDSv2
+  "Code" : "Success",
+  "InstanceProfileArn" : "arn:aws:iam::<acct>:instance-profile/LabInstanceProfile",
+role: LabRole
+IMDS hop limit (pods cannot reach it): 25 metadata keys visible to the host
+--- backups in S3 (7-day lifecycle)
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the ListObjectsV2 operation: User: arn:aws:sts::<acct>:assumed-role/LabRole/i-027760d9ffdf40ac6 is not authorized to perform: s3:ListBucket on resource: "arn:aws:s3:::dv-ayan-kassen-1951-backups-723088baec3224455e442bc1ec" because no VPC endpoint policy allows the s3:ListBucket action
+[deleted pod ccd-agent-evidence-30634]
+--- from the operator laptop: backup objects in S3
+2026-12-15 19:06:19       6490 campus-20261215T140614Z-44e0767a-58ca-4a89-a2d5-06637e57126a.dump
+2026-12-16 21:52:27       6490 campus-20261216T165225Z-0bd18b53-2b91-4ef7-9d4e-72c0e35e3789.dump
+--- lifecycle
+{
+    "TransitionDefaultMinimumObjectSize": "all_storage_classes_128K",
+    "Rules": [
+        {
+            "Expiration": {
+                "Days": 7
+            },
+            "ID": "expire-postgresql-after-seven-days",
+            "Filter": {
+                "Prefix": "postgresql/"
+            },
+            "Status": "Enabled"
+        }
+    ]
+}

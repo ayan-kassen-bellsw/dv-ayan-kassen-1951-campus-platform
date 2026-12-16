@@ -1,0 +1,21 @@
+2026-12-16T17:19:52Z
+$ git rev-parse HEAD
+c4e9c485278d07002bda292814939f1dfbc2c488
+$ docker image ls campus-app:dev
+REPOSITORY   TAG       IMAGE ID       CREATED        SIZE
+campus-app   dev       bfe3fc5897f9   1 second ago   341MB
+$ docker image inspect (user, size)
+user=app size_bytes=84813913 layers=10
+$ docker history --format (stage layers)
+0B	CMD ["uvicorn" "app.main:app" "--host" "0.0.…
+0B	HEALTHCHECK {Test:[CMD-SHELL python -c "impo…
+0B	EXPOSE 8000/tcp
+0B	USER app
+16.4kB	RUN /bin/sh -c mkdir -p /app/data/uploads &&…
+69.6kB	COPY app ./app # buildkit
+189MB	COPY /venv /venv # buildkit
+8.19kB	WORKDIR /app
+41kB	RUN /bin/sh -c adduser -D -u 10001 app # bui…
+0B	ENV PATH=/venv/bin:/usr/local/bin:/usr/local…
+11.4MB	RUN /bin/sh -c apk upgrade --no-cache && apk…
+0B	CMD ["python3"]
