@@ -1,4 +1,4 @@
-# Third-party images used by k8s/monitoring.
+# Third-party images used by k8s/monitoring and k8s/logging.
 # The k3s nodes have no Internet route, so ops/mirror-images.sh copies each one into the
 # project ECR repository as the immutable tag mirror-<name>-<version>.
 # name                upstream image (as written in the manifests)
@@ -7,3 +7,4 @@ node-exporter         prom/node-exporter:v1.13.1
 kube-state-metrics    registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.21.0
 postgres-exporter     quay.io/prometheuscommunity/postgres-exporter:v0.21.1
 grafana               grafana/grafana:13.3.3
+fluent-bit            fluent/fluent-bit:5.2.2

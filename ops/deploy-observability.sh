@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Render or apply the monitoring stack (Prometheus, Grafana, node-exporter, kube-state-metrics, postgres-exporter).
-#   OBS_MODE=cloud (default): images from the project ECR mirror.
+# Render or apply the monitoring (Prometheus, Grafana, exporters) and logging (Fluent Bit) stacks.
+#   OBS_MODE=cloud (default): images from the project ECR mirror, pod logs to CloudWatch Logs.
 #                             Requires ECR_REGISTRY=<account>.dkr.ecr.us-east-1.amazonaws.com
-#   OBS_MODE=local:           upstream images, for k3d tests.
+#   OBS_MODE=local:           upstream images and stdout log output, for k3d tests.
 set +x
 set -euo pipefail
 umask 077
@@ -23,10 +23,11 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cp -R "$repo/k8s/monitoring" "$work/monitoring"
+cp -R "$repo/k8s/logging" "$work/logging"
 
 case $mode in
   local)
-    printf 'resources: [monitoring/base]\n' > "$work/kustomization.yaml" ;;
+    printf 'resources: [monitoring/base, logging/local]\n' > "$work/kustomization.yaml" ;;
   cloud)
     : "${ECR_REGISTRY:?Set ECR_REGISTRY to the registry hostname from the ecr_repository_url output}"
     if [[ ! $ECR_REGISTRY =~ ^[0-9]{12}\.dkr\.ecr\.us-east-1\.amazonaws\.com$ ]]; then
@@ -34,10 +35,10 @@ case $mode in
       exit 2
     fi
     {
-      echo 'resources: [monitoring/base]'
+      echo 'resources: [monitoring/base, logging/base]'
       echo 'patches:'
       for kind in Deployment DaemonSet; do
-        # Only monitoring objects are rendered here, so every workload needs the pull Secret.
+        # Only monitoring and logging objects are rendered here, so every workload needs the pull Secret.
         echo "  - target: {kind: $kind}"
         echo '    patch: |-'
         echo '      - op: add'
@@ -63,6 +64,6 @@ fi
 "${kube[@]}" apply -f "$work/rendered.yaml"
 for workload in deployment/dv-ayan-kassen-1951-prometheus deployment/dv-ayan-kassen-1951-grafana \
     deployment/dv-ayan-kassen-1951-kube-state-metrics deployment/dv-ayan-kassen-1951-postgres-exporter \
-    daemonset/dv-ayan-kassen-1951-node-exporter; do
+    daemonset/dv-ayan-kassen-1951-node-exporter daemonset/dv-ayan-kassen-1951-fluent-bit; do
   "${kube[@]}" -n "$namespace" rollout status "$workload" --timeout=5m
 done
