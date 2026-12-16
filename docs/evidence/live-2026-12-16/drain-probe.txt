@@ -3,3 +3,4 @@
 17:44:53Z status -> TimeoutError (previous 500 lasted 4s)
 17:45:05Z status -> 503 (previous TimeoutError lasted 12s)
 17:47:05Z status -> 200 (previous 503 lasted 121s)
+summary {200: 151, 500: 1, 'TimeoutError': 4, 503: 106}

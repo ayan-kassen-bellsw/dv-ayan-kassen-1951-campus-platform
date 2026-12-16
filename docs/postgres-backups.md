@@ -85,6 +85,20 @@ For a scheduled archive, pass the object key from the journal to the same restor
 
 The integration test deletes a synthetic application and its attachment after backup, restores the archive into a fresh database and compares all application fields and the attachment checksum. [Restore test](../.github/scripts/test-postgres-backup.sh)
 
+## Promote a restored database
+
+After losing the worker, the restore drill becomes the recovery. On a fresh PostgreSQL instance, restore the newest archive into `campus_restore_*`. Then stop the clients and swap the restored database in. Restored databases admit superusers only (`CONNECTION LIMIT 0`), so reset the limit, or the app's readiness check fails with `too many connections`.
+
+```bash
+db="sudo /usr/local/bin/k3s kubectl -n dv-ayan-kassen-1951 exec dv-ayan-kassen-1951-postgres-0 --"
+$db psql -U postgres -d postgres -c 'ALTER DATABASE campus RENAME TO campus_empty;' \
+  -c "ALTER DATABASE $test_db RENAME TO campus;" -c 'DROP DATABASE campus_empty;' \
+  -c 'ALTER DATABASE campus CONNECTION LIMIT -1;'
+$db /opt/scholarship-db/reconcile.sh   # roles, ownership and grants
+```
+
+On 16 December 2026 both nodes were destroyed and recreated with Terraform. The database was then rebuilt this way from the archive taken just before. Row and attachment fingerprints matched the values recorded before the destroy. [Rebuild evidence](evidence/live-2026-12-16/rebuild.txt)
+
 ## Learner Lab result
 
 On 23 November 2026 the scheduled service was started manually on the private worker. It uploaded a 6,490-byte encrypted archive to S3. The archive restored into `campus_restore_20261123_061100`. Scholarship application 1 had the same row fingerprint in both databases. Its 67-byte attachment `verification.txt` had SHA-256 `f4da89d4b4287b198590a70b996bc197cda731fb48bce40d9b3deb2d153051dd` in both. S3 reported an enabled seven-day expiration rule, and systemd reported the next run for 24 November at 04:56 UTC. [Recorded restore drill](evidence/postgres-backup-restore.json)

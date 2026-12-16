@@ -97,7 +97,7 @@ Only Traefik on the server is public (TCP 80/443). SSH, the Kubernetes API and P
 
 ## Troubleshooting: the app is down
 
-Start with `bash ops/healthcheck.sh --cluster http://<server_public_ip>`. It names the failing layer and exits non-zero. Then work from the outside in:
+Start with `bash ops/healthcheck.sh --cluster http://<server_public_ip>`. It names the failing layer and exits non-zero. On the server itself, pass `http://127.0.0.1`: the server has no Internet egress, so it cannot reach its own public address. Then work from the outside in:
 
 | Symptom | Commands (on the server: `k="sudo k3s kubectl -n dv-ayan-kassen-1951"`) | What to look for |
 |---|---|---|

@@ -1,0 +1,84 @@
+Rebuild drill: destroy both k3s nodes with Terraform, apply again, redeploy from the repository and restore the database from S3.
+
+## 1. Backup and fingerprint before the destroy
+2026-12-16T17:57:37Z systemctl start dv-ayan-kassen-1951-postgres-backup.service (exit=0)
+backup key: postgresql/campus-20261216T175739Z-5fcb2e6d-b872-41dc-a61a-24e5548e88ac.dump
+fingerprint of the live campus database before the rebuild:
+items=1 max_id=1 rows_md5=9d125e54c63e9289928533504a9c8cf6
+attachments=1 bytes_md5=502ee26f1ca7241e57946b667d9a1a5d
+
+## 2. Destroy the nodes
+$ terraform plan -destroy -target=aws_instance.server -target=aws_instance.agent -out=nodes-destroy.tfplan
+  # aws_instance.agent will be destroyed
+  # aws_instance.server will be destroyed
+Plan: 0 to add, 0 to change, 2 to destroy.
+$ terraform apply nodes-destroy.tfplan
+2026-12-16T18:03:55Z
+aws_instance.agent: Destruction complete after 31s
+aws_instance.server: Destruction complete after 52s
+Apply complete! Resources: 0 added, 0 changed, 2 destroyed.
+
+## 3. Apply again from the same code
+$ terraform plan -out=rebuild.tfplan
+  # aws_instance.agent will be created
+  # aws_instance.server will be created
+Plan: 2 to add, 0 to change, 0 to destroy.
+$ terraform apply rebuild.tfplan
+2026-12-16T18:05:39Z
+aws_instance.server: Creation complete after 17s [id=i-0076e821faa141efa]
+aws_instance.agent: Creation complete after 16s [id=i-0da4e5b10f2f7c9e8]
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+$ terraform plan -detailed-exitcode
+No changes. Your infrastructure matches the configuration.
+exit code 0
+
+## 4. Redeploy and restore (new agent)
+2026-12-16T18:20:12Z
+ip-10-56-2-10.ec2.internal
+Created symlink /etc/systemd/system/timers.target.wants/dv-ayan-kassen-1951-postgres-backup.timer → /etc/systemd/system/dv-ayan-kassen-1951-postgres-backup.timer.
+timer enabled=enabled active=active
+NEXT                        LEFT     LAST PASSED UNIT                                      ACTIVATES
+Thu 2026-12-17 04:56:00 UTC 10h left -    -      dv-ayan-kassen-1951-postgres-backup.timer dv-ayan-kassen-1951-postgres-backup.service
+
+1 timers listed.
+$ restore.sh postgresql/campus-20261216T175739Z-5fcb2e6d-b872-41dc-a61a-24e5548e88ac.dump campus_restore_rebuild
+restored into campus_restore_rebuild
+[deleted pod ccd-agent-evidence-11551]
+databases swapped
+roles and grants reconciled
+items=1 max_id=1 rows_md5=9d125e54c63e9289928533504a9c8cf6
+attachments=1 bytes_md5=502ee26f1ca7241e57946b667d9a1a5d
+$ ALTER DATABASE campus CONNECTION LIMIT -1
+partitioned roll out complete: 1 new pods have been updated...
+deployment "dv-ayan-kassen-1951-app" successfully rolled out
+{"app":"Scholarship applications","owner":"Ayan Kassen","version":"main-43","git_sha":"285e6525dff0f2c6667bcd41797c51482e3a16b1","hostname":"dv-ayan-kassen-1951-app-955c495b8-2mq2q","db_engine":"postgresql","storage_backend":"database","analytics":false}
+readyz 200
+[{"title":"Learner Lab verification e645178004","description":"Synthetic scholarship application for deployment verification","id":1,"created_at":"2026-11-23T00:33:49.248678","attachment_name":"verification.txt"}]
+
+## 5. Health after the rebuild
+## from the operator laptop (public Ingress)
+2026-12-16T18:31:40Z
+OK    liveness  GET /healthz returns 200
+OK    readiness GET /readyz: database and storage reachable
+OK    info      GET /info reports a git SHA and PostgreSQL
+OK    policy    a 15-character password is rejected (minimum 16)
+OK    metrics   GET /metrics exposes http_requests_total
+All checks passed.
+exit=0
+
+## on the server (--cluster, Ingress via 127.0.0.1)
+2026-12-16T18:31:35Z
+OK    liveness  GET /healthz returns 200
+OK    readiness GET /readyz: database and storage reachable
+OK    info      GET /info reports a git SHA and PostgreSQL
+OK    policy    a 15-character password is rejected (minimum 16)
+OK    metrics   GET /metrics exposes http_requests_total
+OK    cluster   both k3s nodes are Ready
+OK    cluster   app Deployment has >= 2 available replicas
+OK    cluster   PostgreSQL StatefulSet is ready
+OK    cluster   deployment/dv-ayan-kassen-1951-prometheus rolled out
+OK    cluster   deployment/dv-ayan-kassen-1951-grafana rolled out
+OK    cluster   daemonset/dv-ayan-kassen-1951-fluent-bit rolled out
+OK    grafana   GET /grafana/api/health reports its database ok
+All checks passed.
+exit=0

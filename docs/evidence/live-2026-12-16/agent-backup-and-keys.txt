@@ -23,12 +23,12 @@ drwx------. 3 root root  19 Nov 22 22:28 cli
 no AWS keys in /etc/environment
 --- identity comes from the instance role through IMDSv2
   "Code" : "Success",
-  "InstanceProfileArn" : "arn:aws:iam::<acct>:instance-profile/LabInstanceProfile",
+  "InstanceProfileArn" : "arn:aws:iam::<account>:instance-profile/LabInstanceProfile",
 role: LabRole
 IMDS hop limit (pods cannot reach it): 25 metadata keys visible to the host
 --- backups in S3 (7-day lifecycle)
 
-aws: [ERROR]: An error occurred (AccessDenied) when calling the ListObjectsV2 operation: User: arn:aws:sts::<acct>:assumed-role/LabRole/i-027760d9ffdf40ac6 is not authorized to perform: s3:ListBucket on resource: "arn:aws:s3:::dv-ayan-kassen-1951-backups-723088baec3224455e442bc1ec" because no VPC endpoint policy allows the s3:ListBucket action
+aws: [ERROR]: An error occurred (AccessDenied) when calling the ListObjectsV2 operation: User: arn:aws:sts::<account>:assumed-role/LabRole/i-027760d9ffdf40ac6 is not authorized to perform: s3:ListBucket on resource: "arn:aws:s3:::dv-ayan-kassen-1951-backups-723088baec3224455e442bc1ec" because no VPC endpoint policy allows the s3:ListBucket action
 [deleted pod ccd-agent-evidence-30634]
 --- from the operator laptop: backup objects in S3
 2026-12-15 19:06:19       6490 campus-20261215T140614Z-44e0767a-58ca-4a89-a2d5-06637e57126a.dump
