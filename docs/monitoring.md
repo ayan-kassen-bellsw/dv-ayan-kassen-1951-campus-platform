@@ -67,17 +67,27 @@ The same script applies Fluent Bit (see [logging](logging.md)). For local k3d us
 
 ## Fire an alert on purpose
 
-**Error rate above 2 %.** Stop the database for a few minutes while generating traffic. `/api/items` returns 500, `ScholarshipDatabaseDown` fires after 1 minute and `ScholarshipHighErrorRate` after 2.
+All three drills below were run on the live cluster on 16 December 2026. The outputs are in [`docs/evidence/live-2026-12-16`](evidence/live-2026-12-16).
+
+**Database down.** Scale PostgreSQL to 0 while generating traffic. `ScholarshipDatabaseDown` fires after 1 minute. `ScholarshipHighErrorRate` does **not** fire, and that is expected. `/readyz` checks the database, so every app replica turns unready and Traefik answers `503` itself. The requests never reach the app, so the app's own 5xx counter stays flat. `ScholarshipDatabaseDown` and `ScrapeTargetDown` cover this case ([db-drill.txt](evidence/live-2026-12-16/db-drill.txt)).
 
 ```bash
 k="sudo /usr/local/bin/k3s kubectl -n dv-ayan-kassen-1951"
 $k scale statefulset/dv-ayan-kassen-1951-postgres --replicas=0
-for i in $(seq 600); do curl -s -o /dev/null "http://$IP/api/items"; sleep 0.5; done
-# Prometheus → Alerts shows PENDING, then FIRING; Grafana's alert table lists it.
+# Prometheus → Alerts: ScholarshipDatabaseDown PENDING, then FIRING
 $k scale statefulset/dv-ayan-kassen-1951-postgres --replicas=1
 ```
 
-**p95 above 600 ms and HPA at 70 %.** Saturate the 500m CPU limit with concurrent requests. p95 rises and the HPA (`averageUtilization: 70`) adds replicas up to 4.
+**Error rate above 2 %.** Make the app itself fail while it stays ready. Revoke `INSERT` on `items` from `app_rw`, then send a mix of `GET` and `POST /api/items`. Each POST returns 500, about half of the requests. `ScholarshipHighErrorRate` goes PENDING within 30 seconds and FIRING after its 2-minute `for`. `reconcile.sh` restores the declared grants ([error-drill.txt](evidence/live-2026-12-16/error-drill.txt)).
+
+```bash
+db="$k exec dv-ayan-kassen-1951-postgres-0 --"
+$db psql -U postgres -d campus -c 'REVOKE INSERT ON items FROM app_rw;'
+# GET and POST traffic for 4 minutes; every POST fails with 500
+$db /opt/scholarship-db/reconcile.sh   # grants back; has_table_privilege(...) = t
+```
+
+**p95 above 600 ms and HPA at 70 %.** Saturate the 500m CPU limit with concurrent requests. p95 rises and the HPA (`averageUtilization: 70`) adds replicas up to 4. In the live run, 100 clients at about 230 requests/s took the HPA from 2 to 4 replicas at 321 % CPU. `ScholarshipHighLatencyP95` went FIRING with p95 between 800 and 900 ms. A `rollout restart` in the middle of the run produced no errors across 98,224 requests ([load-client.txt](evidence/live-2026-12-16/load-client.txt), [load-cluster.txt](evidence/live-2026-12-16/load-cluster.txt)).
 
 ```bash
 hey -z 6m -c 60 "http://$IP/api/items?limit=100"

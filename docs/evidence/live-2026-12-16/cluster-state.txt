@@ -1,0 +1,59 @@
+2026-12-16T17:01:20Z
+ip-10-56-1-10.ec2.internal
+NAME                                  STATUS   ROLES           AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                        KERNEL-VERSION                            CONTAINER-RUNTIME
+ip-10-56-1-10.ec2.internal            Ready    control-plane   23d   v1.37.2+k3s1   10.56.1.10    <none>        Amazon Linux 2023.12.20261120   6.18.62-127.179.amzn2023.x86_64 (amd64)   containerd://2.3.7-k3s1
+ip-10-56-2-10.ec2.internal-384dac5f   Ready    <none>          23d   v1.37.2+k3s1   10.56.2.10    <none>        Amazon Linux 2023.12.20261120   6.18.62-127.179.amzn2023.x86_64 (amd64)   containerd://2.3.7-k3s1
+NAME                                                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/dv-ayan-kassen-1951-app                  2/2     2            2           23d
+deployment.apps/dv-ayan-kassen-1951-grafana              1/1     1            1           8m15s
+deployment.apps/dv-ayan-kassen-1951-kube-state-metrics   1/1     1            1           8m15s
+deployment.apps/dv-ayan-kassen-1951-postgres-exporter    1/1     1            1           8m15s
+deployment.apps/dv-ayan-kassen-1951-prod                 0/0     0            0           23d
+deployment.apps/dv-ayan-kassen-1951-prometheus           1/1     1            1           8m15s
+
+NAME                                            READY   AGE
+statefulset.apps/dv-ayan-kassen-1951-postgres   1/1     23d
+
+NAME                                               DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR   AGE
+daemonset.apps/dv-ayan-kassen-1951-fluent-bit      2         2         2       2            2           <none>          8m15s
+daemonset.apps/dv-ayan-kassen-1951-node-exporter   2         2         2       2            2           <none>          8m15s
+
+NAME                                                          REFERENCE                            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 3%/70%   2         4         2          23d
+
+NAME                                             TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/dv-ayan-kassen-1951-app                  ClusterIP   10.43.19.224    <none>        80/TCP     23d
+service/dv-ayan-kassen-1951-grafana              ClusterIP   10.43.230.139   <none>        80/TCP     8m15s
+service/dv-ayan-kassen-1951-kube-state-metrics   ClusterIP   10.43.81.152    <none>        8080/TCP   8m15s
+service/dv-ayan-kassen-1951-postgres             ClusterIP   10.43.75.24     <none>        5432/TCP   23d
+service/dv-ayan-kassen-1951-postgres-exporter    ClusterIP   10.43.129.185   <none>        9187/TCP   8m15s
+service/dv-ayan-kassen-1951-postgres-headless    ClusterIP   None            <none>        5432/TCP   23d
+service/dv-ayan-kassen-1951-prod                 ClusterIP   10.43.109.122   <none>        80/TCP     23d
+service/dv-ayan-kassen-1951-prometheus           ClusterIP   10.43.171.193   <none>        9090/TCP   8m15s
+
+NAME                                                    CLASS     HOSTS                    ADDRESS                 PORTS   AGE
+ingress.networking.k8s.io/dv-ayan-kassen-1951-app       traefik   *                        10.56.1.10,10.56.2.10   80      23d
+ingress.networking.k8s.io/dv-ayan-kassen-1951-grafana   traefik   *                        10.56.1.10,10.56.2.10   80      8m15s
+ingress.networking.k8s.io/dv-ayan-kassen-1951-prod      traefik   prod.scholarships.test   10.56.1.10,10.56.2.10   80      23d
+NEXT                        LEFT          LAST                        PASSED             UNIT                                  ACTIVATES
+Wed 2026-12-16 17:01:41 UTC 20s left      Wed 2026-12-16 17:01:10 UTC 10s ago            dv-ayan-kassen-1951-main-deploy.timer dv-ayan-kassen-1951-main-deploy.service
+Wed 2026-12-16 18:00:00 UTC 58min left    Wed 2026-12-16 16:38:12 UTC 23min ago          dv-ayan-kassen-1951-ecr-refresh.timer dv-ayan-kassen-1951-ecr-refresh.service
+
+aws: [ERROR]: Connect timeout on endpoint URL: "https://sts.us-east-1.amazonaws.com/"
+ls: cannot access '/root/.aws': Permission denied
+/home/ec2-user/.aws:
+total 0
+drwxrwxr-x. 3 ec2-user ec2-user  17 Dec 16 17:01 .
+drwx------. 6 ec2-user ec2-user 109 Dec 16 17:01 ..
+drwxrwxr-x. 3 ec2-user ec2-user  19 Dec 16 17:01 cli
+total 0
+drwx------. 3 root root  17 Nov 22 22:28 .
+dr-xr-x---. 5 root root 128 Nov 22 22:44 ..
+drwx------. 3 root root  19 Nov 22 22:28 cli
+0
+IMDS from host: 200
+try:
+  r=u.urlopen(u.Request("http://169.254.169.254/latest/api/token",method="PUT",headers={"X-aws-ec2-metadata-token-ttl-seconds":"60"}),timeout=3); print("pod IMDS token:",r.status)
+except Exception as e: print("pod IMDS blocked:",type(e).__name__)'
+pod IMDS blocked: TimeoutError
+0

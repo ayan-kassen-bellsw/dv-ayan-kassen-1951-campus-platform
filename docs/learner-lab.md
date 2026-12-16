@@ -55,7 +55,7 @@ terraform -chdir=infra apply -state="$STATE" "$PLAN"
 terraform -chdir=infra plan -state="$STATE" -var-file="$VARS" -detailed-exitcode
 ```
 
-The final plan returns exit code `0` when Terraform finds no changes. For a new deployment, the public SSM parameter supplies the Amazon Linux 2023 AMI. Set `ami_id` in the private variables file to pin a specific regional image if you need a reproducible rebuild.
+The final plan returns exit code `0` when Terraform finds no changes. A new lab session can publish a newer Amazon Linux AMI through the public SSM parameter, which would plan a node replacement. Pin `ami_id` in the private variables file to the image of the running nodes before planning against an existing cluster. The server's public IPv4 address also changes when the lab restarts the instance. Update the `K3S_APP_URL` repository variable, or the publish workflow's Ingress check times out even though the rollout succeeded. For a new deployment, the public SSM parameter supplies the Amazon Linux 2023 AMI. Set `ami_id` in the private variables file to pin a specific regional image if you need a reproducible rebuild.
 
 Two authenticated plans were checked against the running Learner Lab state during migration. With the original helper paths, Terraform reported **0 to add, 0 to change, 0 to destroy** and recognized the existing bucket helper at its new indexed state address. With this checkout's helper and the default Python executable, it reported **0 to add, 1 to change, 0 to destroy**. The single in-place update was to the local `terraform_data.bootstrap_bucket[0]` record. Both plans preserved every AWS resource, including both EC2 instances.
 

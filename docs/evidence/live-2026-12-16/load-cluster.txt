@@ -1,0 +1,143 @@
+=== 17:19:42Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 3%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-696f4f9bc8-4ghjp 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-696f4f9bc8-dz2nj 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-696f4f9bc8-jj6xc 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-696f4f9bc8-vlnhc 1/1 Running ip-10-56-1-10.ec2.internal
+p95_ms(5m): =697.<account>6
+alerts: ScholarshipHighLatencyP95/pending=1
+=== 17:20:14Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 333%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-696f4f9bc8-4ghjp 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-696f4f9bc8-dz2nj 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-696f4f9bc8-jj6xc 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-696f4f9bc8-vlnhc 1/1 Running ip-10-56-1-10.ec2.internal
+p95_ms(5m): =811.19366350124
+alerts: ScholarshipHighLatencyP95/pending=1
+=== 17:20:45Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 331%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-649cb8cfd9-wvrws 0/1 ContainerCreating ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-696f4f9bc8-4ghjp 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-696f4f9bc8-dz2nj 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-696f4f9bc8-jj6xc 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-696f4f9bc8-vlnhc 1/1 Running ip-10-56-1-10.ec2.internal
+p95_ms(5m): =827.<account>1
+alerts: ScholarshipHighLatencyP95/pending=1
+=== 17:21:17Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 321%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-649cb8cfd9-s7c8h 0/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-649cb8cfd9-wk87g 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-649cb8cfd9-wvrws 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-696f4f9bc8-4ghjp 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-696f4f9bc8-jj6xc 1/1 Terminating ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-696f4f9bc8-vlnhc 1/1 Running ip-10-56-1-10.ec2.internal
+p95_ms(5m): =798.<account>2
+alerts: ScholarshipHighLatencyP95/pending=1
+=== 17:21:49Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 343%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-649cb8cfd9-f2ww8 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-649cb8cfd9-s7c8h 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-649cb8cfd9-wk87g 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-649cb8cfd9-wvrws 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-696f4f9bc8-4ghjp 1/1 Terminating ip-10-56-1-10.ec2.internal
+p95_ms(5m): =815.<account>7
+alerts: ScholarshipHighLatencyP95/pending=1
+=== 17:22:20Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 321%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-649cb8cfd9-f2ww8 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-649cb8cfd9-s7c8h 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-649cb8cfd9-wk87g 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-649cb8cfd9-wvrws 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+p95_ms(5m): =853.<account>2
+alerts: ScholarshipHighLatencyP95/pending=1
+$ kubectl rollout restart deployment/dv-ayan-kassen-1951-app   (rolling update under load)
+deployment.apps/dv-ayan-kassen-1951-app restarted
+=== 17:22:52Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 313%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-649cb8cfd9-f2ww8 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-649cb8cfd9-wk87g 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-kqw2b 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-ktpkt 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-bdcb6db58-l4p74 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+p95_ms(5m): =869.<account>2
+alerts: ScholarshipHighLatencyP95/pending=1 ScrapeTargetDown/pending=1
+=== 17:23:24Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 350%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-bdcb6db58-kqw2b 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-ktpkt 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-bdcb6db58-l4p74 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-rm98v 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+p95_ms(5m): =850.<account>8
+alerts: ScholarshipHighLatencyP95/firing=1 ScrapeTargetDown/pending=1
+=== 17:23:55Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 315%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-bdcb6db58-kqw2b 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-ktpkt 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-bdcb6db58-l4p74 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-rm98v 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+p95_ms(5m): =865.<account>2
+alerts: ScholarshipHighLatencyP95/firing=1
+=== 17:24:27Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 301%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-bdcb6db58-kqw2b 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-ktpkt 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-bdcb6db58-l4p74 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-rm98v 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+p95_ms(5m): =878.<account>2
+alerts: ScholarshipHighLatencyP95/firing=1
+=== 17:24:58Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 341%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-bdcb6db58-kqw2b 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-ktpkt 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-bdcb6db58-l4p74 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-rm98v 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+p95_ms(5m): =861.<account>
+alerts: ScholarshipHighLatencyP95/firing=1
+=== 17:25:30Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 284%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-bdcb6db58-kqw2b 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-ktpkt 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-bdcb6db58-l4p74 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-rm98v 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+p95_ms(5m): =897.<account>4
+alerts: ScholarshipHighLatencyP95/firing=1
+=== 17:26:02Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 302%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-bdcb6db58-kqw2b 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-ktpkt 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-bdcb6db58-l4p74 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-rm98v 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+p95_ms(5m): =924.<account>9
+alerts: ScholarshipHighLatencyP95/firing=1
+=== 17:26:33Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 301%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-bdcb6db58-kqw2b 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-ktpkt 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-bdcb6db58-l4p74 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-rm98v 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+p95_ms(5m): =951.<account>4
+alerts: ScholarshipHighLatencyP95/firing=1
+=== 17:27:05Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 311%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-bdcb6db58-kqw2b 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-ktpkt 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-bdcb6db58-l4p74 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-rm98v 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+p95_ms(5m): =956.<account>6
+alerts: ScholarshipHighLatencyP95/firing=1
+=== 17:27:36Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 35%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-bdcb6db58-kqw2b 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-ktpkt 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-bdcb6db58-l4p74 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-rm98v 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+p95_ms(5m): =955.<account>5
+alerts: ScholarshipHighLatencyP95/firing=1
+=== 17:28:07Z
+dv-ayan-kassen-1951-app   Deployment/dv-ayan-kassen-1951-app   cpu: 3%/70%   2     4     4     23d
+dv-ayan-kassen-1951-app-bdcb6db58-kqw2b 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-ktpkt 1/1 Running ip-10-56-1-10.ec2.internal
+dv-ayan-kassen-1951-app-bdcb6db58-l4p74 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+dv-ayan-kassen-1951-app-bdcb6db58-rm98v 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+p95_ms(5m): =981.<account>
+alerts: ScholarshipHighLatencyP95/firing=1
