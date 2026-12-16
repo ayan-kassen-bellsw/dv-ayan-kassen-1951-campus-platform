@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: dv-ayan-kassen-1951
+labels:
+  - pairs: {app.kubernetes.io/part-of: dv-ayan-kassen-1951-monitoring}
+    includeSelectors: false
+resources:
+  - rbac.yaml
+  - prometheus.yaml
+  - node-exporter.yaml
+  - kube-state-metrics.yaml
+  - postgres-exporter.yaml
+  - grafana.yaml
+configMapGenerator:
+  - name: dv-ayan-kassen-1951-prometheus-config
+    files:
+      - prometheus.yml
+      - alerts.yml
+  - name: dv-ayan-kassen-1951-grafana-datasources
+    files:
+      - datasources.yaml=grafana-datasources.yaml
+  - name: dv-ayan-kassen-1951-grafana-dashboard-provider
+    files:
+      - dashboards.yaml=grafana-dashboard-provider.yaml
+  - name: dv-ayan-kassen-1951-grafana-dashboards
+    files:
+      - scholarship-platform.json=dashboards/scholarship-platform.json
