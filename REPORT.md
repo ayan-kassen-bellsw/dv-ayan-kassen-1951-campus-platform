@@ -7,7 +7,7 @@
 | Final commit / tag | Production release [`v0.2.0`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/releases/tag/v0.2.0) → `29b5c05`; submitted commit: tag `final` → *SHA* |
 | Track | AWS — AWS Academy Learner Lab (`us-east-1`) |
 | Demo video | *link* |
-| Live URL (if still running) | http://54.175.218.142/, Grafana http://54.175.218.142/grafana |
+| Live URL (if still running) | http://52.91.19.194/, Grafana http://52.91.19.194/grafana |
 
 ## 0. My variant
 
