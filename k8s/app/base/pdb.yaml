@@ -1,0 +1,11 @@
+# Keeps at least one replica serving while a node is drained. The HPA minimum is 2,
+# so a drain evicts the replicas one at a time instead of all at once.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: dv-ayan-kassen-1951-app
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: scholarship-applications

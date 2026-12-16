@@ -1,0 +1,16 @@
+start 2026-12-16T17:19:38Z url=http://32.202.14.79/api/items?limit=100 workers=100 duration=420s
+17:20:08Z rps=212 p50=235ms p95=1443ms codes={200: 6352}
+17:20:38Z rps=261 p50=235ms p95=1119ms codes={200: 7826}
+17:21:08Z rps=224 p50=250ms p95=1226ms codes={200: 6733}
+17:21:38Z rps=246 p50=249ms p95=1207ms codes={200: 7389}
+17:22:08Z rps=231 p50=228ms p95=1242ms codes={200: 6923}
+17:22:38Z rps=237 p50=236ms p95=1289ms codes={200: 7108}
+17:23:08Z rps=260 p50=245ms p95=1073ms codes={200: 7815}
+17:23:38Z rps=242 p50=247ms p95=1157ms codes={200: 7260}
+17:24:08Z rps=212 p50=239ms p95=1405ms codes={200: 6346}
+17:24:38Z rps=254 p50=238ms p95=1211ms codes={200: 7629}
+17:25:08Z rps=212 p50=232ms p95=1362ms codes={200: 6367}
+17:25:38Z rps=210 p50=202ms p95=1515ms codes={200: 6306}
+17:26:08Z rps=233 p50=205ms p95=1346ms codes={200: 6979}
+17:26:38Z rps=237 p50=203ms p95=1342ms codes={200: 7102}
+TOTAL requests=98224 rps=233 p50=236ms p95=1306ms p99=1743ms codes={200: 98224} errors(5xx/exceptions)=0 (0.00%)

@@ -37,13 +37,13 @@ See the diagram in the [README](https://github.com/ayan-kassen-bellsw/dv-ayan-ka
 ## 2. Linux operations
 
 - Scripts: [`ops/backup.sh`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/ops/backup.sh), [`ops/restore.sh`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/ops/restore.sh), [`ops/healthcheck.sh`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/ops/healthcheck.sh). All use `set -euo pipefail`, print usage and exit non-zero on failure. The healthcheck is exercised in CI against a healthy cluster and a dead URL.
-- Schedule: systemd timer `04:56 UTC` with `Persistent=true` ([recorded next run](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/postgres-backup-restore.json)). **TODO (live):** `systemctl list-timers` output.
+- Schedule: systemd timer `04:56 UTC` with `Persistent=true` ([recorded next run](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/postgres-backup-restore.json)). Live on 16 Dec 2026: timer enabled and active, next run `Thu 2026-12-17 04:56:00 UTC`. The last run uploaded `postgresql/campus-20261216T165225Z-….dump` and S3 acknowledged it. S3 lifecycle: 7 days on `postgresql/` ([agent-backup-and-keys.txt](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/agent-backup-and-keys.txt)).
 - VM bootstrap: [`infra/bootstrap/cloud-init.sh.tftpl`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/infra/bootstrap/cloud-init.sh.tftpl), user data rendered by Terraform.
 - Troubleshooting: [README](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform#troubleshooting-the-app-is-down).
 
 ## 3. Git workflow
 
-- Branch protection: **TODO (live):** screenshot of the `main` rule (PR required, required checks, no force-push).
+- Branch protection on `main`: PR required, 5 required checks (`test`, `secrets`, `dependencies`, `image`, `terraform`), branch must be up to date, rules apply to admins, no force-push or deletion. The `prod` environment requires a reviewer. [screenshot 1](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/img/branch-protection-1.png), [screenshot 2](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/img/branch-protection-2.png), [API output](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/branch-protection.txt).
 - PRs: [closed PRs](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/pulls?q=is%3Apr+is%3Aclosed).
 - Releases: [Releases](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/releases) + [CHANGELOG](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/CHANGELOG.md).
 - gitleaks on full history: `secrets` job in every [CI run](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/actions/workflows/ci.yml) (`gitleaks git --log-opts="--all HEAD"`).
@@ -52,20 +52,20 @@ See the diagram in the [README](https://github.com/ayan-kassen-bellsw/dv-ayan-ka
 
 - VPC `10.56.0.0/16`, public `10.56.1.0/24`, private `10.56.2.0/24`. Asserted on every PR by [`check-network-plan.jq`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/.github/scripts/check-network-plan.jq).
 - Firewall rules: [README table](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform#aws-network). Only 80 and 443 are open from 0.0.0.0/0. SSH stays closed and is opened only as a temporary /32 rule when needed.
-- DB not public: **TODO (live):** `psql -h <server_public_ip> -p 5432` and `nc -vz <ip> 5432` from the laptop time out.
-- No keys on VMs: **TODO (live):** `aws sts get-caller-identity` on a node shows `assumed-role/LabRole/i-…`, and `ls ~/.aws` finds nothing.
+- DB not public: from the laptop, `nc -vz 32.202.14.79 5432` and port 22 time out and port 80 connects. The agent has no public IP (`10.56.2.10`, private subnet) ([db-not-public.txt](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/db-not-public.txt)).
+- No keys on VMs: neither node has a credentials file (`~/.aws` holds only the CLI cache) or AWS keys in its environment. Identity comes from IMDSv2: `instance-profile/LabInstanceProfile`, role `LabRole`. The agent's own request `s3:ListBucket` on the backup bucket is **denied** by the endpoint policy, because nodes may only write backups. App Pods cannot reach IMDS (hop limit 1, `TimeoutError`). STS has no VPC endpoint, so `aws sts get-caller-identity` cannot run on the nodes ([agent](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/agent-backup-and-keys.txt), [server](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/cluster-state.txt)).
 
 ## 5. Docker & registry
 
-- [Dockerfile](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/Dockerfile): multi-stage, UID 10001. Size: **TODO** (`docker image ls campus-app:dev`).
+- [Dockerfile](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/Dockerfile): multi-stage, UID 10001. Size: **341 MB** on disk, 85 MB compressed (`docker image ls campus-app:dev`), user `app` ([image-size.txt](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/image-size.txt)).
 - ECR tags: full git SHA, `deploy-main-<run>-<sha>`, semver. [ECR guide](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/ecr.md), [private pull evidence](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/ecr-private-agent.txt).
 
 ## 6. Orchestration
 
-- Cluster: [k3s-ready.json](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/k3s-ready.json). **TODO (live):** `kubectl get nodes -o wide`.
+- Cluster: [k3s-ready.json](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/k3s-ready.json). Live: both nodes `Ready`, `v1.37.2+k3s1` ([cluster-state.txt](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/cluster-state.txt)).
 - Manifests: [`k8s/`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/tree/main/k8s). Probes and limits are in [deployment.yaml](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/k8s/app/base/deployment.yaml).
-- Rolling update with zero errors and rollback: proven on every PR by [`test-k8s-app.sh`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/.github/scripts/test-k8s-app.sh). **TODO (live):** the same under `hey`.
-- HPA 70 % under load, and the node drill (`kubectl drain` of the agent): **TODO (live)**, steps in [monitoring.md](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/monitoring.md#fire-an-alert-on-purpose).
+- Rolling update with zero errors and rollback: proven on every PR by [`test-k8s-app.sh`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/.github/scripts/test-k8s-app.sh). Live under load: during a `rollout restart`, 100 concurrent clients sent 98,224 requests with **0 errors** ([load-client.txt](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/load-client.txt)).
+- HPA 70 % under load: 2 → 4 replicas at 321 % CPU ([load-cluster.txt](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/load-cluster.txt)). Node drill: `kubectl drain` of the agent moved the app, Grafana, kube-state-metrics and the exporter to the server. PostgreSQL stayed `Pending` because its local-path volume is pinned to the agent. Without the database the app is not ready, so the public probe saw **2 min 16 s** of 500/timeout/503. It returned to 200 **11 s** after `uncordon` ([drain-drill.txt](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/drain-drill.txt), [drain-probe.txt](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/drain-probe.txt)). The single database replica is the known single point of failure ([ADR 0001](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/adr/0001-k3s-two-nodes-on-ec2.md)). The drill also showed there was no PodDisruptionBudget. One now keeps at least one app replica during a drain ([pdb.yaml](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/k8s/app/base/pdb.yaml)).
 
 ## 7. Database
 
@@ -77,7 +77,7 @@ See the diagram in the [README](https://github.com/ayan-kassen-bellsw/dv-ayan-ka
 ## 8. Secret management
 
 - SSM SecureString `/dv-ayan-kassen-1951/platform/*` → [`sync-platform-secrets.py`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/ops/sync-platform-secrets.py) → Kubernetes Secrets → `*_FILE` ([ADR 0003](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/adr/0003-secrets-ssm-sync.md)).
-- Rotation: **TODO (live):** rotate `ro-password` (or `rw-password`), sync, reconcile, then show Grafana's app_ro datasource or the app still working.
+- Rotation, live: all six SecureStrings went from version 1 to 2 (values never printed). Then: sync, wait until the new revision is projected (about 45 s), `reconcile.sh` re-keys `postgres`, `admin`, `app_rw` and `app_ro`, and the app, Grafana and the exporter are restarted. Afterwards `/readyz` returned 200, Grafana login with the new password returned 200, the `app_ro` datasource reported `Database Connection OK`, and `pg_up` was 1 ([rotation.txt](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/rotation.txt)).
 
 ## 9. Security checks (CI gates)
 
@@ -96,11 +96,16 @@ Accepted exceptions: [`trivy-exceptions.rego`](https://github.com/ayan-kassen-be
 ## 10. Monitoring
 
 [monitoring.md](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/monitoring.md), [dashboard JSON](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/k8s/monitoring/base/dashboards/scholarship-platform.json), [alerts](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/k8s/monitoring/base/alerts.yml).
-**TODO (live):** Prometheus targets page, dashboard screenshot, `ScholarshipHighErrorRate` FIRING after scaling PostgreSQL to 0.
+Live drills ([monitoring.md](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/monitoring.md#fire-an-alert-on-purpose)):
+
+- [Targets](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/img/prometheus-targets-during-rollout.jpg): all jobs up (`scholarship-app` 5/6 during a rolling update).
+- `ScholarshipHighLatencyP95` **FIRING** under load at p95 800–900 ms ([screenshot](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/img/prometheus-alert-p95-firing.jpg)).
+- `ScholarshipHighErrorRate` **FIRING** at 49 % 5xx after `INSERT` was revoked from `app_rw` ([screenshot](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/img/prometheus-alert-error-rate-firing.jpg), [timeline](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/error-drill.txt)).
+- With PostgreSQL scaled to 0, `ScholarshipDatabaseDown` **FIRING**. The error-rate alert stays quiet because Traefik, not the app, answers 503 when no replica is ready. This is documented as a finding ([db-drill.txt](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/db-drill.txt)).
 
 ## 11. Logging
 
-Fluent Bit → CloudWatch Logs `/dv-ayan-kassen-1951/k3s/pods`, 14 days ([why](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/logging.md#retention-14-days)). The request_id query is in [logging.md](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/logging.md#follow-one-request_id). **TODO (live):** Logs Insights result.
+Fluent Bit → CloudWatch Logs `/dv-ayan-kassen-1951/k3s/pods`, 14 days ([why](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/logging.md#retention-14-days)). The request_id query is in [logging.md](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/logging.md#follow-one-request_id). Live: a request sent with `X-Request-Id: report-20261216T171133-1945` came back as 2 records (`/api/items` on the server node, `/readyz` on the agent) with pod, node, status and duration ([logs-insights-request-id.txt](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/logs-insights-request-id.txt)).
 
 ## 12. CI/CD
 
@@ -108,7 +113,7 @@ Workflows: [ci.yml](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-ca
 
 ## 13. Infrastructure as code
 
-[`infra/`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/tree/main/infra) (VPC, subnets, SGs, 2 EC2, ECR, VPC endpoints, S3 bootstrap and backups with lifecycle, KMS, CloudWatch log group). Offline plan and `terraform test` run on every PR. State is local, outside git (`.gitignore`), see [learner-lab.md](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/learner-lab.md#select-the-state-and-inputs). **TODO (live):** clean plan after apply, destroy and apply again.
+[`infra/`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/tree/main/infra) (VPC, subnets, SGs, 2 EC2, ECR, VPC endpoints, S3 bootstrap and backups with lifecycle, KMS, CloudWatch log group). Offline plan and `terraform test` run on every PR. State is local, outside git (`.gitignore`), see [learner-lab.md](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/learner-lab.md#select-the-state-and-inputs). Live apply of the logging resources (log group, Logs endpoint), then `plan -detailed-exitcode` returned **No changes** ([terraform-apply.txt](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/terraform-apply.txt)). **TODO (live):** destroy and apply again.
 
 ## 14. Decisions (ADRs)
 

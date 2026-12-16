@@ -1,0 +1,21 @@
+Terraform against the running Learner Lab state, 2026-12-16 (terraform 1.17.3, aws provider from the lock file).
+The AMI was pinned to the running image (ami_id in the private tfvars) so the plan does not replace the nodes.
+
+$ terraform -chdir=infra plan -state="$STATE" -var-file="$VARS" -out="$PLAN"
+  # aws_instance.server has changed
+  # aws_cloudwatch_log_group.pods will be created
+  # aws_vpc_endpoint.logs will be created
+  # terraform_data.backup_bucket[0] will be updated in-place
+  # terraform_data.bootstrap_bucket[0] will be updated in-place
+Plan: 2 to add, 2 to change, 0 to destroy.
+
+$ terraform -chdir=infra apply -state="$STATE" "$PLAN"
+terraform_data.bootstrap_bucket[0]: Modifications complete after 0s [id=3cf3a870-92e0-60d5-1360-415e28e42b63]
+terraform_data.backup_bucket[0]: Modifications complete after 0s [id=5a8a726d-6dae-1eef-9196-35840c175b8c]
+aws_cloudwatch_log_group.pods: Creation complete after 2s [id=/dv-ayan-kassen-1951/k3s/pods]
+aws_vpc_endpoint.logs: Creation complete after 1m5s [id=vpce-051799eaf9778ded5]
+Apply complete! Resources: 2 added, 2 changed, 0 destroyed.
+
+$ terraform -chdir=infra plan -state="$STATE" -var-file="$VARS" -detailed-exitcode
+No changes. Your infrastructure matches the configuration.
+exit code 0

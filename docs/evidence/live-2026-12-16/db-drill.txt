@@ -1,0 +1,26 @@
+17:27:54Z $ kubectl scale statefulset/dv-ayan-kassen-1951-postgres --replicas=0
+statefulset.apps/dv-ayan-kassen-1951-postgres scaled
+Warning: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[1].key: node-role.kubernetes.io/master is use "node-role.kubernetes.io/control-plane" instead
+17:28:24Z 5xx%(2m)=n/a readyz=503 alerts: ScholarshipHighLatencyP95/firing ScholarshipDatabaseDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending
+17:28:55Z 5xx%(2m)=n/a readyz=503 alerts: ScholarshipHighLatencyP95/firing ScrapeTargetDown/pending ScholarshipDatabaseDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending
+17:29:25Z 5xx%(2m)=n/a readyz=503 alerts: ScholarshipHighLatencyP95/firing ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScholarshipDatabaseDown/firing
+17:29:56Z 5xx%(2m)=n/a readyz=503 alerts: ScholarshipHighLatencyP95/firing ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScholarshipDatabaseDown/firing
+17:30:26Z 5xx%(2m)=n/a readyz=503 alerts: ScholarshipHighLatencyP95/firing ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScholarshipDatabaseDown/firing
+17:30:57Z 5xx%(2m)=n/a readyz=503 alerts: ScholarshipHighLatencyP95/firing ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScholarshipDatabaseDown/firing
+17:31:27Z 5xx%(2m)=n/a readyz=503 alerts: ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScholarshipDatabaseDown/firing
+17:31:58Z 5xx%(2m)=n/a readyz=503 alerts: ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScholarshipDatabaseDown/firing
+17:32:29Z 5xx%(2m)=n/a readyz=503 alerts: ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScholarshipDatabaseDown/firing
+17:32:59Z 5xx%(2m)=n/a readyz=503 alerts: ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScrapeTargetDown/pending ScholarshipDatabaseDown/firing
+17:33:00Z $ kubectl scale statefulset/dv-ayan-kassen-1951-postgres --replicas=1
+statefulset.apps/dv-ayan-kassen-1951-postgres scaled
+Warning: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[1].key: node-role.kubernetes.io/master is use "node-role.kubernetes.io/control-plane" instead
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+17:33:36Z readyz=200 5xx%(2m)=1.111 alerts: ScholarshipDatabaseDown/firing ScrapeTargetDown/firing ScrapeTargetDown/firing
+17:34:07Z readyz=200 5xx%(2m)=0.980 alerts: ScholarshipDatabaseDown/firing ScrapeTargetDown/firing ScrapeTargetDown/firing
+17:34:38Z readyz=200 5xx%(2m)=7.748 alerts: ScholarshipDatabaseDown/firing ScrapeTargetDown/firing ScrapeTargetDown/firing
+17:35:09Z readyz=200 5xx%(2m)=29.74 alerts: ScholarshipDatabaseDown/firing ScrapeTargetDown/firing
+17:35:39Z readyz=200 5xx%(2m)=31.04 alerts: none
+17:36:10Z readyz=200 5xx%(2m)=26.66 alerts: none
+17:36:40Z readyz=200 5xx%(2m)=14.85 alerts: none
+17:37:11Z readyz=200 5xx%(2m)=42.63 alerts: ScholarshipHighErrorRate/pending

@@ -1,0 +1,56 @@
+17:44:48Z before:
+  dv-ayan-kassen-1951-app-bdcb6db58-kqw2b 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+  dv-ayan-kassen-1951-app-bdcb6db58-ktpkt 1/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-fluent-bit-n8jkb 1/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-fluent-bit-vrtjn 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+  dv-ayan-kassen-1951-grafana-5fc5967f7-64jzn 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+  dv-ayan-kassen-1951-kube-state-metrics-f6cc68478-vcr2g 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+  dv-ayan-kassen-1951-node-exporter-9cdsz 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+  dv-ayan-kassen-1951-node-exporter-z6b9n 1/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-postgres-0 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+  dv-ayan-kassen-1951-postgres-exporter-7c67c66587-c6fnh 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+  dv-ayan-kassen-1951-prometheus-c667bd475-hhsqq 1/1 Running ip-10-56-1-10.ec2.internal
+17:44:48Z $ kubectl drain ip-10-56-2-10.ec2.internal-384dac5f --ignore-daemonsets --delete-emptydir-data --timeout=180s
+  node/ip-10-56-2-10.ec2.internal-384dac5f cordoned
+  evicting pod dv-ayan-kassen-1951/dv-ayan-kassen-1951-postgres-exporter-7c67c66587-c6fnh
+  evicting pod dv-ayan-kassen-1951/dv-ayan-kassen-1951-kube-state-metrics-f6cc68478-vcr2g
+  evicting pod dv-ayan-kassen-1951/dv-ayan-kassen-1951-postgres-0
+  evicting pod dv-ayan-kassen-1951/dv-ayan-kassen-1951-grafana-5fc5967f7-64jzn
+  evicting pod dv-ayan-kassen-1951/dv-ayan-kassen-1951-app-bdcb6db58-kqw2b
+  pod/dv-ayan-kassen-1951-kube-state-metrics-f6cc68478-vcr2g evicted
+  pod/dv-ayan-kassen-1951-grafana-5fc5967f7-64jzn evicted
+  pod/dv-ayan-kassen-1951-postgres-exporter-7c67c66587-c6fnh evicted
+  pod/dv-ayan-kassen-1951-postgres-0 evicted
+  pod/dv-ayan-kassen-1951-app-bdcb6db58-kqw2b evicted
+  node/ip-10-56-2-10.ec2.internal-384dac5f drained
+17:45:50Z during (agent cordoned):
+  ip-10-56-1-10.ec2.internal Ready
+  ip-10-56-2-10.ec2.internal-384dac5f Ready,SchedulingDisabled
+  dv-ayan-kassen-1951-app-bdcb6db58-flk7g 0/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-app-bdcb6db58-ktpkt 0/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-fluent-bit-n8jkb 1/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-fluent-bit-vrtjn 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+  dv-ayan-kassen-1951-grafana-5fc5967f7-rkdch 1/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-kube-state-metrics-f6cc68478-j9t8b 1/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-node-exporter-9cdsz 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+  dv-ayan-kassen-1951-node-exporter-z6b9n 1/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-postgres-0 0/1 Pending <none>
+  dv-ayan-kassen-1951-postgres-exporter-7c67c66587-k82wn 1/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-prometheus-c667bd475-hhsqq 1/1 Running ip-10-56-1-10.ec2.internal
+  postgres pod: 0/2 nodes are available: 1 node(s) didn't match Pod's node affinity/selector, 1 node(s) were unschedulable. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.
+17:46:54Z $ kubectl uncordon ip-10-56-2-10.ec2.internal-384dac5f
+node/ip-10-56-2-10.ec2.internal-384dac5f uncordoned
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+17:47:08Z after: readyz=200
+  dv-ayan-kassen-1951-app-bdcb6db58-flk7g 0/1 Running 2m21s
+  dv-ayan-kassen-1951-app-bdcb6db58-ktpkt 1/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-fluent-bit-n8jkb 1/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-fluent-bit-vrtjn 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+  dv-ayan-kassen-1951-grafana-5fc5967f7-rkdch 1/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-kube-state-metrics-f6cc68478-j9t8b 1/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-node-exporter-9cdsz 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+  dv-ayan-kassen-1951-node-exporter-z6b9n 1/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-postgres-0 1/1 Running ip-10-56-2-10.ec2.internal-384dac5f
+  dv-ayan-kassen-1951-postgres-exporter-7c67c66587-k82wn 1/1 Running ip-10-56-1-10.ec2.internal
+  dv-ayan-kassen-1951-prometheus-c667bd475-hhsqq 1/1 Running ip-10-56-1-10.ec2.internal
