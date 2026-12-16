@@ -4,6 +4,9 @@
 
 - Provision a two-node k3s cluster, private image registry and S3 backups in AWS. Run scholarship applications and PostgreSQL on the cluster, with SSM-backed credentials and a tested restore procedure.
 - Deploy successful main builds by their ECR digest. Version tags request a separate production rollout through a required GitHub Environment review.
+- Added in-cluster monitoring: Prometheus with unit-tested alert rules (5xx above 2 %, p95 above 600 ms, database down, restarts, disk, targets), node-exporter, kube-state-metrics, postgres-exporter as `app_ro`, and a provisioned Grafana dashboard at `/grafana`.
+- Added central logging: a Fluent Bit DaemonSet ships every Pod's logs to CloudWatch Logs `/dv-ayan-kassen-1951/k3s/pods` (14-day retention) through a private VPC endpoint, with `request_id` as a queryable field.
+- Added `ops/healthcheck.sh`, the image mirror script, a Grafana admin password in SSM, README troubleshooting, an architecture diagram, six ADRs, a cost estimate and a report draft.
 
 ## [v0.1.0](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/releases/tag/v0.1.0) — 2026-11-23
 
