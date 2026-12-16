@@ -104,3 +104,10 @@ curl -fsS -H "$prod_host" "$K3D_INGRESS_URL/info" |
   jq -e --arg prefix "$prod-" '.version == "v0.0.0-ci" and (.hostname | startswith($prefix))'
 expect_version local-1
 echo 'Prod was unavailable before activation; its two replicas, DB access, isolated route and repeat bootstrap passed.'
+
+# The operator health check passes on the healthy release and fails for an unreachable URL.
+bash ops/healthcheck.sh --cluster "$K3D_INGRESS_URL"
+if bash ops/healthcheck.sh http://127.0.0.1:9 > /dev/null 2>&1; then
+  echo 'healthcheck.sh reported success for an unreachable URL' >&2
+  exit 1
+fi
