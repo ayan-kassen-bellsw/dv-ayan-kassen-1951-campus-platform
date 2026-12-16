@@ -1,0 +1,82 @@
+# promtool unit tests: prove the variant thresholds (2% errors, 600 ms p95) fire and do not fire.
+# Run: promtool test rules k8s/monitoring/alerts.test.yml
+rule_files:
+  - base/alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  # 3 of 100 user requests per minute fail: 3% > 2%. Probe traffic is ignored.
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="scholarship-app",route="/api/items",method="GET",status="200"}'
+        values: '0+97x15'
+      - series: 'http_requests_total{job="scholarship-app",route="/api/items",method="GET",status="500"}'
+        values: '0+3x15'
+      - series: 'http_requests_total{job="scholarship-app",route="/readyz",method="GET",status="200"}'
+        values: '0+1000x15'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ScholarshipHighErrorRate
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "5xx error rate is 3.00% (threshold 2%)"
+              description: "More than 2% of scholarship application requests failed with a 5xx status over 5 minutes."
+
+  # 1 of 100 requests fails: 1% stays below the 2% threshold.
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="scholarship-app",route="/api/items",method="GET",status="200"}'
+        values: '0+99x15'
+      - series: 'http_requests_total{job="scholarship-app",route="/api/items",method="GET",status="500"}'
+        values: '0+1x15'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ScholarshipHighErrorRate
+        exp_alerts: []
+
+  # Every request takes between 0.75 s and 1 s, so p95 is well above 600 ms.
+  - interval: 1m
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{job="scholarship-app",route="/api/items",method="GET",le="0.5"}'
+        values: '0+0x15'
+      - series: 'http_request_duration_seconds_bucket{job="scholarship-app",route="/api/items",method="GET",le="0.75"}'
+        values: '0+0x15'
+      - series: 'http_request_duration_seconds_bucket{job="scholarship-app",route="/api/items",method="GET",le="1.0"}'
+        values: '0+60x15'
+      - series: 'http_request_duration_seconds_bucket{job="scholarship-app",route="/api/items",method="GET",le="+Inf"}'
+        values: '0+60x15'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ScholarshipHighLatencyP95
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "p95 latency is 988 ms (threshold 600 ms)"
+              description: "The 95th percentile of scholarship application request latency stayed above 600 ms."
+
+  # Every request finishes within 0.5 s: p95 = 475 ms, below 600 ms.
+  - interval: 1m
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{job="scholarship-app",route="/api/items",method="GET",le="0.5"}'
+        values: '0+60x15'
+      - series: 'http_request_duration_seconds_bucket{job="scholarship-app",route="/api/items",method="GET",le="+Inf"}'
+        values: '0+60x15'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ScholarshipHighLatencyP95
+        exp_alerts: []
+
+  - interval: 1m
+    input_series:
+      - series: 'pg_up{job="postgres",instance="dv-ayan-kassen-1951-postgres-exporter:9187"}'
+        values: '1 1 0 0 0 0'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ScholarshipDatabaseDown
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "PostgreSQL is not answering the exporter"
+              description: "postgres-exporter cannot reach the campus database or is not being scraped."

@@ -1,4 +1,4 @@
-"""Synchronize the scholarship database and application Secrets from SSM SecureString parameters."""
+"""Synchronize the scholarship database, application and Grafana Secrets from SSM SecureString parameters."""
 
 import argparse
 import base64
@@ -15,7 +15,14 @@ from botocore.exceptions import BotoCoreError, ClientError
 NAMESPACE = "dv-ayan-kassen-1951"
 PREFIX = f"/{NAMESPACE}/platform/"
 DB_KEYS = ("postgres-password", "admin-password", "rw-password", "ro-password")
-KEYS = (*DB_KEYS, "secret-key")
+KEYS = (*DB_KEYS, "secret-key", "grafana-admin-password")
+# Kubernetes Secret name suffix -> {key in the Secret: SSM parameter key}.
+SECRETS = {
+    "postgres-credentials": {key: key for key in DB_KEYS},
+    "app-credentials": {"secret-key": "secret-key", "rw-password": "rw-password"},
+    # Grafana logs in as admin and queries reports as the read-only app_ro role.
+    "grafana-credentials": {"admin-password": "grafana-admin-password", "ro-password": "ro-password"},
+}
 
 
 def generate_value() -> str:
@@ -53,7 +60,7 @@ def read_values(ssm) -> dict[str, str]:
 
 
 def load_parameters(ssm, *, initialize: bool = False) -> dict[str, str]:
-    """Return all five values; initialization only creates previously absent parameters."""
+    """Return every value; initialization only creates previously absent parameters."""
     values = read_values(ssm)
     missing = [key for key in KEYS if key not in values]
     if not missing:
@@ -73,20 +80,22 @@ def load_parameters(ssm, *, initialize: bool = False) -> dict[str, str]:
         values = read_values(ssm)
         if len(values) == len(KEYS):
             return values
-    raise RuntimeError("SSM has not returned all five parameters yet. Rerun the sync.")
+    raise RuntimeError(f"SSM has not returned all {len(KEYS)} parameters yet. Rerun the sync.")
 
 
 def kubernetes_secrets(values: dict[str, str]) -> dict:
     """Return an API List suitable for kubectl server-side apply on standard input."""
     items = []
-    for name, keys in (("postgres-credentials", DB_KEYS), ("app-credentials", ("secret-key", "rw-password"))):
+    for name, keys in SECRETS.items():
         items.append(
             {
                 "apiVersion": "v1",
                 "kind": "Secret",
                 "metadata": {"name": f"{NAMESPACE}-{name}", "namespace": NAMESPACE},
                 "type": "Opaque",
-                "data": {key: base64.b64encode(values[key].encode()).decode("ascii") for key in keys},
+                "data": {
+                    key: base64.b64encode(values[source].encode()).decode("ascii") for key, source in keys.items()
+                },
             }
         )
     return {"apiVersion": "v1", "kind": "List", "items": items}
@@ -119,7 +128,7 @@ def main() -> None:
         [*kubectl, "apply", "--server-side", "--force-conflicts", "--field-manager=platform-secret-sync", "-f", "-"],
         payload,
     )
-    print(f"Synchronized the database and application Secrets in {NAMESPACE}.")
+    print(f"Synchronized the database, application and Grafana Secrets in {NAMESPACE}.")
 
 
 if __name__ == "__main__":
