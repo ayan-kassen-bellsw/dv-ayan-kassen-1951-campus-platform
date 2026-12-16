@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# k3d acceptance test for monitoring (runs after the PostgreSQL and app tests).
+# k3d acceptance test for monitoring and logging (runs after the PostgreSQL and app tests).
 # Proves: Prometheus scrapes the app, both nodes, kube-state-metrics and PostgreSQL; the variant
-# alert rules are loaded; Grafana serves the dashboard and both datasources through Ingress.
+# alert rules are loaded; Grafana serves the dashboard and both datasources through Ingress;
+# Fluent Bit enriches app logs so one request_id can be followed.
 set -euo pipefail
 umask 077
 
@@ -30,8 +31,9 @@ forward=$!
 prom=http://127.0.0.1:19090
 curl -fsS --retry 30 --retry-all-errors --retry-delay 1 "$prom/-/ready" > /dev/null
 
-# User traffic through Traefik.
-curl -fsS "$K3D_INGRESS_URL/api/items" > /dev/null
+# Traffic with a known request id, through Traefik like a real user.
+trace="ci-trace-$(openssl rand -hex 6)"
+curl -fsS -H "X-Request-Id: $trace" "$K3D_INGRESS_URL/api/items" > /dev/null
 for _ in $(seq 20); do curl -fsS "$K3D_INGRESS_URL/api/items" > /dev/null; done
 
 query() { curl -fsS --get --data-urlencode "query=$1" "$prom/api/v1/query"; }
@@ -81,6 +83,24 @@ grafana /api/datasources/uid/scholarship-db/health | jq -e '.status == "OK"' > /
 code=$(curl -s -o /dev/null -w '%{http_code}' "$K3D_INGRESS_URL/grafana/api/search")
 [[ $code == 401 ]]
 echo 'Grafana: dashboard provisioned, Prometheus and app_ro PostgreSQL datasources healthy, anonymous access refused.'
+
+# Fluent Bit prints enriched records in local mode; find our request id with its Pod metadata.
+for attempt in $(seq 30); do
+  "${k[@]}" logs -l app.kubernetes.io/name=fluent-bit --tail=-1 --prefix=false 2>/dev/null |
+    grep -F "$trace" | grep '^{' > "$work/trace.jsonl" || true
+  if jq -se --arg id "$trace" --arg ns "$ns" 'any(.[];
+      .request_id == $id and .path == "/api/items" and .status == 200
+      and .kubernetes.namespace_name == $ns and (.kubernetes.pod_name | startswith("dv-ayan-kassen-1951-app-")))' \
+      "$work/trace.jsonl" > /dev/null 2>&1; then
+    break
+  fi
+  if (( attempt == 30 )); then
+    "${k[@]}" logs -l app.kubernetes.io/name=fluent-bit --tail=20 || true
+    exit 1
+  fi
+  sleep 2
+done
+echo "Fluent Bit: request $trace traced to $(jq -sr '.[0].kubernetes.pod_name' "$work/trace.jsonl")."
 
 # The operator health check must pass against the healthy cluster and fail against a dead URL.
 bash ops/healthcheck.sh --cluster "$K3D_INGRESS_URL"

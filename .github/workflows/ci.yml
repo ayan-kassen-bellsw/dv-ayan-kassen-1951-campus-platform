@@ -86,7 +86,7 @@ jobs:
         run: bash .github/scripts/test-publish-ecr.sh
       - name: Verify PostgreSQL persistence and the HTTP password policy
         run: bash .github/scripts/compose-smoke.sh
-      - name: Verify PostgreSQL, application rollout, backup recovery and monitoring on k3s
+      - name: Verify PostgreSQL, application rollout, backup recovery, monitoring and logging on k3s
         run: >-
           bash .github/scripts/test-k3s.sh
           .github/scripts/test-k8s-postgres.sh
@@ -139,7 +139,7 @@ jobs:
           "$RUNNER_TEMP/trivy" config --tf-vars "$RUNNER_TEMP/learner.tfvars" --severity HIGH,CRITICAL --exit-code 1 infra
       - name: Verify standard and Learner Lab Terraform plans and k3s bootstrap
         run: bash .github/scripts/terraform-plan.sh
-      - name: Scan the rendered PostgreSQL, application and monitoring manifests
+      - name: Scan the rendered PostgreSQL, application, monitoring and logging manifests
         run: |
           mkdir -p "$RUNNER_TEMP/k8s-manifests"
           kubectl kustomize k8s/postgres > "$RUNNER_TEMP/k8s-manifests/postgres.yaml"
