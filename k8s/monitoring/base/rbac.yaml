@@ -1,0 +1,60 @@
+# Prometheus only discovers Pods inside the project namespace.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dv-ayan-kassen-1951-prometheus
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: dv-ayan-kassen-1951-prometheus
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dv-ayan-kassen-1951-prometheus
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: dv-ayan-kassen-1951-prometheus
+subjects:
+  - kind: ServiceAccount
+    name: dv-ayan-kassen-1951-prometheus
+---
+# kube-state-metrics reads object state (no Secrets, no write verbs).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dv-ayan-kassen-1951-kube-state-metrics
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: dv-ayan-kassen-1951-kube-state-metrics
+rules:
+  - apiGroups: [""]
+    resources: [nodes, pods, persistentvolumeclaims]
+    verbs: [list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, daemonsets, statefulsets]
+    verbs: [list, watch]
+  - apiGroups: [autoscaling]
+    resources: [horizontalpodautoscalers]
+    verbs: [list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: dv-ayan-kassen-1951-kube-state-metrics
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: dv-ayan-kassen-1951-kube-state-metrics
+subjects:
+  - kind: ServiceAccount
+    name: dv-ayan-kassen-1951-kube-state-metrics
+    namespace: dv-ayan-kassen-1951

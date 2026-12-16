@@ -1,0 +1,67 @@
+# Alert rules. Thresholds come from the personal variant:
+#   alert_error_rate_pct = 2   -> ScholarshipHighErrorRate
+#   alert_p95_ms         = 600 -> ScholarshipHighLatencyP95
+# Kubelet probes and Prometheus scrapes are excluded so they cannot hide or fake user-facing errors.
+groups:
+  - name: scholarship-applications
+    rules:
+      - alert: ScholarshipHighErrorRate
+        expr: |
+          100 * sum(rate(http_requests_total{job="scholarship-app", route!~"/healthz|/readyz|/metrics", status=~"5.."}[5m]))
+            / sum(rate(http_requests_total{job="scholarship-app", route!~"/healthz|/readyz|/metrics"}[5m]))
+            > 2
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "5xx error rate is {{ $value | printf \"%.2f\" }}% (threshold 2%)"
+          description: "More than 2% of scholarship application requests failed with a 5xx status over 5 minutes."
+
+      - alert: ScholarshipHighLatencyP95
+        expr: |
+          1000 * histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{job="scholarship-app", route!~"/healthz|/readyz|/metrics"}[5m]))
+          ) > 600
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 latency is {{ $value | printf \"%.0f\" }} ms (threshold 600 ms)"
+          description: "The 95th percentile of scholarship application request latency stayed above 600 ms."
+
+      - alert: ScholarshipDatabaseDown
+        expr: max(pg_up{job="postgres"}) < 1 or absent(pg_up{job="postgres"})
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL is not answering the exporter"
+          description: "postgres-exporter cannot reach the campus database or is not being scraped."
+
+      - alert: ScholarshipPodRestarting
+        expr: increase(kube_pod_container_status_restarts_total{namespace="dv-ayan-kassen-1951"}[15m]) > 2
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.pod }}/{{ $labels.container }} restarted more than twice in 15 minutes"
+          description: "A container in the project namespace is crash-looping."
+
+      - alert: NodeRootDiskAlmostFull
+        expr: |
+          100 * (1 - node_filesystem_avail_bytes{job="node", mountpoint="/", fstype!~"tmpfs|overlay"}
+                   / node_filesystem_size_bytes{job="node", mountpoint="/", fstype!~"tmpfs|overlay"}) > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Root disk on {{ $labels.instance }} is {{ $value | printf \"%.0f\" }}% full"
+          description: "k3s images, PostgreSQL data and container logs share the 16 GiB root volume."
+
+      - alert: ScrapeTargetDown
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.job }} target {{ $labels.instance }} is down"
+          description: "Prometheus could not scrape this target for 5 minutes."
