@@ -1,0 +1,23 @@
+17:36:43Z $ psql -U postgres -d campus -c 'REVOKE INSERT ON items FROM app_rw'
+app_rw may insert:  f
+17:37:14Z error_rate_5m=47.26% readyz=200 alerts: ScholarshipHighErrorRate/pending
+17:37:46Z error_rate_5m=47.89% readyz=200 alerts: ScholarshipHighErrorRate/pending
+17:38:17Z error_rate_5m=49.62% readyz=200 alerts: ScholarshipHighErrorRate/pending
+17:38:48Z error_rate_5m=49.50% readyz=200 alerts: ScholarshipHighErrorRate/pending
+17:39:20Z error_rate_5m=49.71% readyz=200 alerts: ScholarshipHighErrorRate/firing
+17:39:51Z error_rate_5m=49.76% readyz=200 alerts: ScholarshipHighErrorRate/firing
+17:40:22Z error_rate_5m=48.75% readyz=200 alerts: ScholarshipHighErrorRate/firing
+17:40:54Z error_rate_5m=49.02% readyz=200 alerts: ScholarshipHighErrorRate/firing
+17:41:25Z error_rate_5m=49.12% readyz=200 alerts: ScholarshipHighErrorRate/firing
+17:41:46Z $ kubectl exec dv-ayan-kassen-1951-postgres-0 -- /opt/scholarship-db/reconcile.sh   (restores the declared grants)
+reconciled
+app_rw may insert:  t
+drill rows stored:      0
+17:42:18Z error_rate_5m=49.82% alerts: ScholarshipHighErrorRate/firing
+17:42:49Z error_rate_5m=49.83% alerts: ScholarshipHighErrorRate/firing
+17:43:20Z error_rate_5m=49.84% alerts: ScholarshipHighErrorRate/firing
+17:43:51Z error_rate_5m=50% alerts: ScholarshipHighErrorRate/firing
+17:44:22Z error_rate_5m=49.83% alerts: ScholarshipHighErrorRate/firing
+17:44:53Z error_rate_5m=49.72% alerts: ScholarshipHighErrorRate/firing
+17:45:24Z error_rate_5m=49.84% alerts: ScholarshipDatabaseDown/pending ScholarshipHighErrorRate/firing
+17:45:55Z error_rate_5m=47.96% alerts: ScholarshipDatabaseDown/pending ScholarshipHighErrorRate/firing

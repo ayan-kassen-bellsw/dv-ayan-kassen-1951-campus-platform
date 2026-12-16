@@ -26,6 +26,7 @@ Cloud-init installs the pinned binary and air-gap image bundle from a private S3
 
 ## Consequences
 
+- PostgreSQL has one replica on a local-path volume pinned to the agent. Draining or losing the agent stops the database, and with it the app's readiness. The live drill on 16 December 2026 measured 2 min 16 s of public errors during a drain, then recovery 11 s after `uncordon` ([evidence](../evidence/live-2026-12-16/drain-drill.txt)). Stateless workloads move to the server, and a PodDisruptionBudget keeps one app replica up during a drain. A replicated database (streaming replica or RDS) would remove this single point of failure.
 - The single server keeps the k3s datastore on its root volume. Losing the server means rebuilding the cluster with `terraform apply` (accepted for a course project, documented in the README).
 - `t3.small` (2 GiB) limits how much can run at once. All workloads declare requests and limits, and Prometheus keeps 3 days of data at most.
 - Learner Lab stops the instances between sessions. k3s and all workloads start again automatically on the next session.

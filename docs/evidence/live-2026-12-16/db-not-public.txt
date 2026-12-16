@@ -1,0 +1,17 @@
+2026-12-16T17:04:22Z
+$ nc -vz -w 5 32.202.14.79 5432
+nc: connect to 32.202.14.79 port 5432 (tcp) timed out: Operation now in progress
+exit=1
+$ nc -vz -w 5 32.202.14.79 22   # SSH closed outside the temporary drill rule
+nc: connect to 32.202.14.79 port 22 (tcp) timed out: Operation now in progress
+exit=1
+$ nc -vz -w 5 32.202.14.79 80
+Connection to 32.202.14.79 80 port [tcp/http] succeeded!
+exit=0
+$ aws ec2 describe-instances (agent public IP)
+
+aws: [ERROR]: An error occurred (ParamValidation): Bad value for --query Reservations[0].Instances[0].PrivateIp:PrivateIpAddress: Unexpected token: :: Parse error at column 38, token ":" (COLON), for expression:
+"Reservations[0].Instances[0].PrivateIp:PrivateIpAddress"
+                                       ^
+$ aws ec2 describe-instances --instance-ids <agent> (private IP, public IP, subnet)
+10.56.2.10	None	subnet-01d1f6076624caff2
