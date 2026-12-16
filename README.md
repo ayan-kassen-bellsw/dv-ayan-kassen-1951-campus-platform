@@ -9,6 +9,20 @@ application with a title, description and an optional supporting document.
 The local stack runs the API and PostgreSQL with Docker Compose.
 On k3s, Traefik routes requests to two application replicas. They share the PostgreSQL database for application records and supporting documents. See the [application deployment guide](docs/k3s-app.md) for release, verification and rollback commands.
 
+## Troubleshooting: the app is down
+
+Start with `bash ops/healthcheck.sh --cluster http://<server_public_ip>`. It names the failing layer and exits non-zero. Then work from the outside in:
+
+| Symptom | Commands (on the server: `k="sudo k3s kubectl -n dv-ayan-kassen-1951"`) | What to look for |
+|---|---|---|
+| No response at all | `curl -v http://$IP/healthz`; `aws ec2 describe-instances …`; `ss -tlnp \| grep -E ':80\|:443'` on the server | Instance stopped (lab session ended), public IP changed, Traefik not listening |
+| 404 / 502 from Traefik | `$k get ingress,svc,endpoints`; `sudo k3s kubectl -n kube-system logs deploy/traefik --tail=50` | Service has no ready endpoints |
+| Pods not ready | `$k get pods -o wide`; `$k describe pod <pod>`; `$k logs <pod> --previous` | `ImagePullBackOff` (refresh `dv-ayan-kassen-1951-ecr-pull`: `sudo bash ops/deploy-app.sh refresh-pull`), probe failures, OOMKilled |
+| `/readyz` 503 | `curl http://$IP/readyz`; `$k get pods -l app.kubernetes.io/name=postgresql`; `$k logs statefulset/dv-ayan-kassen-1951-postgres` | Database down or password out of sync (rerun the secret sync and reconcile) |
+| Node `NotReady` | `sudo k3s kubectl get nodes`; `sudo journalctl -u k3s -n 100` on the affected node; `systemctl status k3s k3s-token-sync.timer` | Agent lost the API (6443) or ran out of disk/memory |
+| Deploy did not happen | `sudo journalctl -u dv-ayan-kassen-1951-main-deploy.service -n 50`; the **Publish ECR** run | Expired ECR password (`bash ops/refresh-ecr-publisher.sh`) |
+| Backup missing | `systemctl list-timers 'dv-ayan-kassen-1951*'`; `journalctl -u dv-ayan-kassen-1951-postgres-backup.service` | S3 or KMS errors, PostgreSQL container not found |
+
 ## What the app does
 
 - Stores **scholarship applications** in PostgreSQL.
