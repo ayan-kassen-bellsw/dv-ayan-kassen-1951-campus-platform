@@ -17,6 +17,14 @@ ignore if {
     startswith(input.Message, "ConfigMap 'dv-ayan-kassen-1951-grafana-datasources-")
 }
 
+# KSV-0009: Fluent Bit uses the host network so that only this log shipper can reach the
+# node's instance metadata (IMDSv2 hop limit 1) and sign CloudWatch Logs requests with the
+# node role. Application pods still cannot obtain cloud credentials. No other workload may.
+ignore if {
+    input.ID == "KSV-0009"
+    input.Message == "DaemonSet 'dv-ayan-kassen-1951-fluent-bit' should not set 'spec.template.spec.hostNetwork' to true"
+}
+
 # KSV-0121: node-exporter needs read-only host /proc, /sys and / to report node CPU, memory
 # and root-disk usage. The container runs as nobody, drops all capabilities and mounts them read-only.
 ignore if {

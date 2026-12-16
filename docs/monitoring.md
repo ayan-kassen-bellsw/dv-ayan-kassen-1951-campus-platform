@@ -58,7 +58,7 @@ Then apply the stack on the server from the checkout. `ECR_REGISTRY` is the host
 sudo ECR_REGISTRY="$ECR_REGISTRY" bash ops/deploy-observability.sh apply
 ```
 
-For local k3d use `OBS_MODE=local`, which uses the upstream images.
+The same script applies Fluent Bit (see [logging](logging.md)). For local k3d use `OBS_MODE=local`, which uses the upstream images and prints logs to stdout.
 
 ## Access
 

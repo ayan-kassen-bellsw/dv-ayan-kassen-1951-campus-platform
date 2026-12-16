@@ -28,11 +28,17 @@ INDEX(.planned_values.root_module.resources[]; .address) as $resources
 | check_node($resources; $config; "server"; "public"; "10.56.1.10"; true; ["ingress", "app"])
 | check_node($resources; $config; "agent"; "private"; "10.56.2.10"; false; ["app"])
 | require(([$resources[] | select(.type == "aws_iam_role") | .index] | sort) == ["agent", "server"]
-    and ([$resources[] | select(.type == "aws_iam_role_policy") | .index] | sort) == ["agent", "server"]
+    and ([$resources[] | select(.type == "aws_iam_role_policy" and .name == "bootstrap") | .index] | sort) == ["agent", "server"]
     and $resources["aws_kms_key.bootstrap[0]"].values.enable_key_rotation == true
     and $resources["aws_s3_bucket.bootstrap[0]"].values.bucket_prefix == "dv-ayan-kassen-1951-bootstrap-"
     and all($resources[]; .type != "terraform_data" or .name != "bootstrap_bucket");
     "The standard account must create its own roles, bucket and rotating KMS key")
+| require(([$resources[] | select(.type == "aws_iam_role_policy" and .name == "logs") | .index] | sort) == ["agent", "server"]
+    and $resources["aws_cloudwatch_log_group.pods"].values.name == "/dv-ayan-kassen-1951/k3s/pods"
+    and $resources["aws_cloudwatch_log_group.pods"].values.retention_in_days == 14
+    and $resources["aws_vpc_endpoint.logs"].values.vpc_endpoint_type == "Interface"
+    and $resources["aws_vpc_endpoint.logs"].values.private_dns_enabled == true;
+    "Both node roles must ship pod logs to the 14-day group through the private Logs endpoint")
 | $resources["aws_vpc_endpoint.bootstrap"].values as $s3
 | $resources["aws_s3_bucket.backups[0]"].values as $backup
 | require($backup.bucket_prefix == "dv-ayan-kassen-1951-backups-" and $backup.force_destroy == false

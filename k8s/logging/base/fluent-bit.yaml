@@ -1,0 +1,86 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dv-ayan-kassen-1951-fluent-bit
+---
+# Read-only Pod metadata for the kubernetes filter.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: dv-ayan-kassen-1951-fluent-bit
+rules:
+  - apiGroups: [""]
+    resources: [pods, namespaces]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: dv-ayan-kassen-1951-fluent-bit
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: dv-ayan-kassen-1951-fluent-bit
+subjects:
+  - kind: ServiceAccount
+    name: dv-ayan-kassen-1951-fluent-bit
+    namespace: dv-ayan-kassen-1951
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: dv-ayan-kassen-1951-fluent-bit
+  labels: {app.kubernetes.io/name: fluent-bit}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: fluent-bit}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: fluent-bit}
+    spec:
+      serviceAccountName: dv-ayan-kassen-1951-fluent-bit
+      automountServiceAccountToken: true
+      enableServiceLinks: false
+      # Accepted exception: the host network lets only this log shipper reach the node's
+      # instance metadata (hop limit 1), so it signs CloudWatch requests with the node role
+      # while ordinary pods still cannot obtain any cloud credentials.
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      tolerations:
+        - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+      securityContext:
+        # Container log files are root-owned 0640; root with no capabilities can read them.
+        runAsUser: 0
+        runAsGroup: 0
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: fluent-bit
+          image: fluent/fluent-bit:5.2.2
+          imagePullPolicy: IfNotPresent
+          args: ["-c", "/fluent-bit/etc/conf/fluent-bit.conf"]
+          ports:
+            - {name: http, containerPort: 2020}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          readinessProbe:
+            httpGet: {path: /api/v1/health, port: http}
+            periodSeconds: 15
+          livenessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 30
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 96Mi}
+          volumeMounts:
+            - {name: config, mountPath: /fluent-bit/etc/conf, readOnly: true}
+            - {name: varlog, mountPath: /var/log, readOnly: true}
+            - {name: state, mountPath: /var/fluent-bit/state}
+      volumes:
+        - name: config
+          configMap: {name: dv-ayan-kassen-1951-fluent-bit-config}
+        - name: varlog
+          hostPath: {path: /var/log}
+        - name: state
+          hostPath: {path: /var/lib/dv-ayan-kassen-1951-fluent-bit, type: DirectoryOrCreate}

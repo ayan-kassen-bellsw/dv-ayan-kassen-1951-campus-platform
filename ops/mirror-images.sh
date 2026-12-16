@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy the pinned monitoring images into the project ECR repository.
+# Copy the pinned monitoring and logging images into the project ECR repository.
 # Run on a workstation with Docker and an active Learner Lab (or admin) AWS session.
 set -euo pipefail
 
