@@ -7,7 +7,7 @@
 | Final commit / tag | Production release [`v0.2.0`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/releases/tag/v0.2.0) → `29b5c05`; submitted commit: tag [`final`](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/tree/final) |
 | Track | AWS — AWS Academy Learner Lab (`us-east-1`) |
 | Demo video | [Google Drive](https://drive.google.com/drive/folders/1pnHi7D55RrjaAfFhXbkFyRjC3kntLhJo?usp=sharing) |
-| Live URL (if still running) | http://52.91.19.194/, Grafana http://52.91.19.194/grafana |
+| Live URL | Offline since the teardown after the defence (section 15). It was http://52.91.19.194/, Grafana at `/grafana` |
 
 ## 0. My variant
 
@@ -127,7 +127,7 @@ Workflows: [ci.yml](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-ca
 
 ## 15. Cost and teardown
 
-[cost.md](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/cost.md): about $0.08/hour, about $10 for the actual Learner Lab usage. The platform is left running until the project is graded, so the live URL above works. Learner Lab stops the nodes when a session ends, and the server gets a new public IP when the lab starts again. Teardown after grading follows [cost.md](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/cost.md#teardown): a reviewed `terraform plan -destroy`, then apply. The node-level destroy and apply was already exercised live on 16 December 2026 ([rebuild.txt](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/rebuild.txt)).
+[cost.md](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/cost.md): about $0.08/hour, about $10 for the actual Learner Lab usage. The platform ran until the project was defended and has since been removed. A check of the lab account on 22 December 2026 found no project EC2 instances, volumes, VPC, endpoints, S3 buckets (including the database backups), ECR repositories or log group. `terraform plan -destroy` against the project state refreshed to `0 to add, 0 to change, 2 to destroy`; the two entries are Terraform's own `terraform_data` records for buckets that no longer exist. The six SSM parameters, which live outside Terraform (ADR 0003), were deleted the same day. The node-level destroy and apply was already exercised live on 16 December 2026 ([rebuild.txt](https://github.com/ayan-kassen-bellsw/dv-ayan-kassen-1951-campus-platform/blob/main/docs/evidence/live-2026-12-16/rebuild.txt)).
 
 ## 16. Reflection
 
